@@ -2,6 +2,8 @@
 
 Read this file and any applicable nested agent instructions before modifying the project. Update this file and [the reading guide](docs/CODEBASE_GUIDE.md) when entry points, architecture, dependencies, data contracts, or development commands change.
 
+Use the [agent context index](docs/agent-context/README.md) to find the brief for your task. Read the source and tests it points to. When changing a shared contract, check the brief and implementation for each affected project.
+
 ## Project and layout
 
 Ping My Therapist is the Flutter patient app for mood check-ins, journaling, guided breathing, music, a supportive chat companion, and therapist appointments. The app uses Dart, Material, Riverpod, GoRouter, Firebase Auth and Cloud Firestore. Moody chat calls Groq over HTTP. Music uses Spotify search and curated fallback playlists.

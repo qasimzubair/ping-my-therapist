@@ -2,6 +2,8 @@
 
 This guide covers the Flutter patient app. Treat `web/` and `wrapper/` as separate projects and leave their files and Git state untouched during Flutter work.
 
+For a focused handoff, use the [agent context index](agent-context/README.md) to find a brief for a Flutter feature, the portal, or a shared contract.
+
 ## Start with startup and navigation
 
 1. Read [main.dart](../lib/main.dart), [app.dart](../lib/app.dart), and [pubspec.yaml](../pubspec.yaml). Startup initializes Flutter bindings, attempts to load the bundled `.env`, then initializes Firebase using [firebase_options.dart](../lib/firebase_options.dart). `MyApp` gets its router from Riverpod and applies the shared Material theme.
