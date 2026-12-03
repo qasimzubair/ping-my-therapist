@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/home_page.dart';
+import 'package:ping_my_therapist/features/home/home_page.dart';
 
 void main() {
   testWidgets('home cards fit narrow and wide phones', (tester) async {

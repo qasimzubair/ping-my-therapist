@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/journal_entry_screen.dart';
-import 'package:ping_my_therapist/screens/journal_scratch_entry_screen.dart';
+import 'package:ping_my_therapist/features/journal/journal_entry_screen.dart';
+import 'package:ping_my_therapist/features/journal/journal_scratch_entry_screen.dart';
 
 void main() {
   for (final editor in ['prompted', 'free write']) {

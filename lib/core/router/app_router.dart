@@ -4,19 +4,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:ping_my_therapist/core/router/route_names.dart';
-import 'package:ping_my_therapist/screens/appointment_screen.dart';
-import 'package:ping_my_therapist/screens/breathing_exercises_screen.dart';
-import 'package:ping_my_therapist/screens/chatbot_screen.dart';
-import 'package:ping_my_therapist/screens/enter_info_screen.dart';
-import 'package:ping_my_therapist/screens/home_page.dart';
-import 'package:ping_my_therapist/screens/journaling_screen.dart';
-import 'package:ping_my_therapist/screens/login_screen.dart';
-import 'package:ping_my_therapist/screens/mood_checkin_screen.dart';
-import 'package:ping_my_therapist/screens/music_recommendation_screen.dart';
-import 'package:ping_my_therapist/screens/name_what_you_feel_screen.dart';
-import 'package:ping_my_therapist/screens/onboarding_q1_screen.dart';
-import 'package:ping_my_therapist/screens/signup_login_screen.dart';
-import 'package:ping_my_therapist/screens/splash_screen.dart';
+import 'package:ping_my_therapist/features/appointments/appointment_screen.dart';
+import 'package:ping_my_therapist/features/breathing/breathing_exercises_screen.dart';
+import 'package:ping_my_therapist/features/chat/chatbot_screen.dart';
+import 'package:ping_my_therapist/features/account/enter_info_screen.dart';
+import 'package:ping_my_therapist/features/home/home_page.dart';
+import 'package:ping_my_therapist/features/journal/journaling_screen.dart';
+import 'package:ping_my_therapist/features/account/login_screen.dart';
+import 'package:ping_my_therapist/features/mood/mood_checkin_screen.dart';
+import 'package:ping_my_therapist/features/music/music_recommendation_screen.dart';
+import 'package:ping_my_therapist/features/mood/name_what_you_feel_screen.dart';
+import 'package:ping_my_therapist/features/onboarding/onboarding_q1_screen.dart';
+import 'package:ping_my_therapist/features/account/signup_login_screen.dart';
+import 'package:ping_my_therapist/features/account/splash_screen.dart';
 
 final appRoutes = <GoRoute>[
   GoRoute(

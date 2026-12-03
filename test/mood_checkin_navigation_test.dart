@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:ping_my_therapist/core/router/route_names.dart';
-import 'package:ping_my_therapist/screens/mood_checkin_screen.dart';
+import 'package:ping_my_therapist/features/mood/mood_checkin_screen.dart';
 import 'package:ping_my_therapist/widgets/custom_back_button.dart';
 
 GoRouter _testRouter(

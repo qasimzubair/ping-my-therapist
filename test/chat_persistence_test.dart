@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/services/chat_session_service.dart';
+import 'package:ping_my_therapist/features/chat/chat_session_service.dart';
 
 void main() {
   test('chat message survives Firestore serialization with its identity', () {

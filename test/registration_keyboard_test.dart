@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/enter_info_screen.dart';
-import 'package:ping_my_therapist/screens/email_pw_screen.dart';
+import 'package:ping_my_therapist/features/account/enter_info_screen.dart';
+import 'package:ping_my_therapist/features/account/email_password_screen.dart';
 
 void main() {
   testWidgets(

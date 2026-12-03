@@ -10,6 +10,9 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  exclude:
+    # Local source snapshot kept outside the Flutter app and its tests.
+    - all-screens/**
   plugins:
     - custom_lint
 

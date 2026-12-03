@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/services/journal_entry_order.dart';
+import 'package:ping_my_therapist/features/journal/journal_entry_order.dart';
 
 void main() {
   test(

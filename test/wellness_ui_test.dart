@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/breathing_exercises_screen.dart';
-import 'package:ping_my_therapist/screens/guided_breathing_screen.dart';
-import 'package:ping_my_therapist/screens/journaling_screen.dart';
-import 'package:ping_my_therapist/screens/mood_checkin_screen.dart';
-import 'package:ping_my_therapist/screens/mood_tracker_screen.dart';
-import 'package:ping_my_therapist/screens/name_what_you_feel_screen.dart';
+import 'package:ping_my_therapist/features/breathing/breathing_exercises_screen.dart';
+import 'package:ping_my_therapist/features/breathing/guided_breathing_screen.dart';
+import 'package:ping_my_therapist/features/journal/journaling_screen.dart';
+import 'package:ping_my_therapist/features/mood/mood_checkin_screen.dart';
+import 'package:ping_my_therapist/features/mood/mood_tracker_screen.dart';
+import 'package:ping_my_therapist/features/mood/name_what_you_feel_screen.dart';
 import 'package:ping_my_therapist/widgets/pullable_section_header.dart';
 import 'package:ping_my_therapist/widgets/stretchy_section_page.dart';
 

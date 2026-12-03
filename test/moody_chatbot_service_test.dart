@@ -4,8 +4,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:ping_my_therapist/services/chatbot.dart';
-import 'package:ping_my_therapist/services/moody_chatbot_service.dart';
+import 'package:ping_my_therapist/features/chat/chatbot.dart';
+import 'package:ping_my_therapist/features/chat/moody_chatbot_service.dart';
 
 void main() {
   setUp(() => dotenv.loadFromString(envString: 'GROQ_API_KEY=test-key'));

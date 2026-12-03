@@ -2,8 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ping_my_therapist/core/auth/password_policy.dart';
-import 'package:ping_my_therapist/services/appointment_service.dart';
-import 'package:ping_my_therapist/services/spotify_service.dart';
+import 'package:ping_my_therapist/features/appointments/appointment_service.dart';
+import 'package:ping_my_therapist/features/music/spotify_service.dart';
 
 void main() {
   group('UC-01 registration password policy', () {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/breathing_exercises_screen.dart';
-import 'package:ping_my_therapist/screens/guided_breathing_screen.dart';
+import 'package:ping_my_therapist/features/breathing/breathing_exercises_screen.dart';
+import 'package:ping_my_therapist/features/breathing/guided_breathing_screen.dart';
 
 void main() {
   group('breathing exercises', () {

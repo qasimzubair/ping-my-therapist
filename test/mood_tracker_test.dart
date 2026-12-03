@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/home_page.dart';
-import 'package:ping_my_therapist/screens/mood_tracker_screen.dart';
+import 'package:ping_my_therapist/features/home/home_page.dart';
+import 'package:ping_my_therapist/features/mood/mood_tracker_screen.dart';
 
 void main() {
   test('mood records normalize both tracker formats', () {

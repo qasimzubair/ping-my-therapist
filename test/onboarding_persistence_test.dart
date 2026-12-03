@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ping_my_therapist/screens/success_screen.dart';
+import 'package:ping_my_therapist/features/onboarding/onboarding_success_screen.dart';
 
 void main() {
   testWidgets('onboarding blocks completion until answers are saved', (
