@@ -2,6 +2,8 @@
 
 Run commands from the Flutter repository root. Use the Flutter SDK and the dependency versions in `pubspec.lock`. Android builds use Android Studio's SDK and emulator, compile SDK 36, and the NDK version pinned in `android/app/build.gradle.kts`. Allow several gigabytes for the emulator and build caches. iOS simulator builds require Xcode, a simulator runtime, and CocoaPods.
 
+`web/` and `wrapper/` are separate projects. Leave their files and Git state untouched and run development and cleanup commands only on the Flutter patient app. The local `all-screens/` directory, when present, is a historical source snapshot excluded from Flutter analysis.
+
 ## Local configuration
 
 1. Copy `.env.example` to `.env` on a new checkout and use your authorized development configuration. Flutter includes the file as an asset. The active chat client reads `GROQ_API_KEY`. Live Spotify search uses `SPOTIFY_CLIENT_ID` and `SPOTIFY_CLIENT_SECRET`, and curated playlists are available as a fallback. Treat values bundled into the app as accessible to someone with the app binary.
@@ -24,4 +26,6 @@ flutter build apk --debug
 flutter build ios --simulator --debug
 ```
 
-Use `--no-pub` for repeat checks once the package configuration is up to date. Before live persistence or permission testing, verify which Firebase project the app points to and use disposable accounts. The existing unit, widget, and registration navigation tests cover local behavior. See the [persistence audit](persistence-audit.md) for device and portal scenarios.
+Use `--no-pub` for repeat checks once the package configuration is up to date. On this memory-constrained machine, run `flutter analyze --no-pub` and `flutter test --no-pub --concurrency=1`. Run full native builds on a machine with sufficient resources.
+
+Before live persistence or permission testing, verify which Firebase project the app points to and use disposable accounts. The existing unit, widget, and registration navigation tests cover local behavior. See the [persistence audit](persistence-audit.md) for device and portal scenarios.

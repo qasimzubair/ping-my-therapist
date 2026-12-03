@@ -10,7 +10,11 @@ Ping My Therapist is the Flutter patient app for mood check-ins, journaling, gui
 - `lib/app.dart` applies the theme and watches `goRouterProvider`. `lib/core/router/` defines routes and the signed-out redirect. Splash and login check onboarding completion. `lib/features/home/home_page.dart` owns the four main tabs.
 - `lib/features/` groups screens, feature widgets, and services by account, onboarding, home, profile, mood, journal, breathing, chat, music, and appointments. Most screen state is local. Shared routing, password policy, and the patient–therapist link reader live in `lib/core/`. Shared layout widgets and theme tokens live in `lib/widgets/` and `lib/theme/`.
 - `assets/` contains bundled media and fonts. `android/` and `ios/` contain native hosts. Firebase CLI configuration is at the root and deployable functions live in `functions/`.
-- `test/` contains unit and widget tests. `integration_test/` contains a device-based registration navigation test. The Figma export in `Redesign Existing Screens/` is a separate design prototype. Local ignored `web/` and `wrapper/` are separate projects.
+- `test/` contains unit and widget tests. `integration_test/` contains a device-based registration navigation test.
+
+## Project boundaries
+
+`web/` and `wrapper/` are separate projects. Flutter agents must leave their files, directories, and Git state untouched. Scope staging, cleanup, and tool commands to the patient app. Preserve the standalone Figma prototype in `Redesign Existing Screens/` and other independently maintained projects.
 
 ## Working conventions
 
@@ -33,5 +37,7 @@ flutter test integration_test/registration_flow_test.dart -d <device-id>
 flutter build apk --debug
 flutter build ios --simulator --debug
 ```
+
+On this memory-constrained machine, use `flutter analyze --no-pub` and `flutter test --no-pub --concurrency=1` for local verification. Run a full native build on a machine with sufficient resources.
 
 See [development setup](docs/DEVELOPMENT.md) for prerequisites and VS Code tasks, [the reading guide](docs/CODEBASE_GUIDE.md) for feature entry points, and [the persistence audit](docs/persistence-audit.md) for storage contracts and live checks.
