@@ -36,7 +36,7 @@ class _JournalEntryScreenState extends State<JournalEntryScreen> {
     final user =
         widget.saveEntry == null ? FirebaseAuth.instance.currentUser : null;
     if (widget.saveEntry == null && user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
         const SnackBar(content: Text('You must be logged in to save entries.')),
       );
       return;
@@ -45,7 +45,7 @@ class _JournalEntryScreenState extends State<JournalEntryScreen> {
     if (entryText.isEmpty) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Entry cannot be empty.')));
+      )..clearSnackBars()..showSnackBar(const SnackBar(content: Text('Entry cannot be empty.')));
       return;
     }
     setState(() => _saving = true);
@@ -69,12 +69,12 @@ class _JournalEntryScreenState extends State<JournalEntryScreen> {
       FocusScope.of(context).unfocus();
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Entry saved!')));
+      )..clearSnackBars()..showSnackBar(const SnackBar(content: Text('Entry saved!')));
       _controller.clear();
-    } catch (e) {
+    } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to save: ${e.toString()}')),
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
+        const SnackBar(content: Text('Could not save your entry. Please try again.')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);

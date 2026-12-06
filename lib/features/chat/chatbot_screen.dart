@@ -69,13 +69,13 @@ class _ChatbotScreenState extends State<ChatbotScreen>
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    )..clearSnackBars()..showSnackBar(SnackBar(content: Text(message)));
   }
 
   // Lets the user retry saving an assistant reply after persistence fails.
   void _offerReplySaveRetry(String sessionId, ChatMessage reply) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
       SnackBar(
         content: const Text('The reply was not saved to chat history.'),
         action: SnackBarAction(

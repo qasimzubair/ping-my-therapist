@@ -102,7 +102,7 @@ class _MusicRecommendationScreenState extends State<MusicRecommendationScreen> {
     final uri = Uri.parse(url);
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           const SnackBar(
             content: Text('Could not open Spotify. Is it installed?'),
             duration: Duration(seconds: 3),
@@ -134,7 +134,16 @@ class _MusicRecommendationScreenState extends State<MusicRecommendationScreen> {
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(30),
                   ),
-                  child: ColoredBox(color: Colors.white, child: _buildBody()),
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      child: KeyedSubtree(
+                        key: ValueKey(_bodyStateKey),
+                        child: _buildBody(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -142,6 +151,14 @@ class _MusicRecommendationScreenState extends State<MusicRecommendationScreen> {
         ),
       ),
     );
+  }
+
+  // Identifies the current body state so AnimatedSwitcher cross-fades on change.
+  String get _bodyStateKey {
+    if (_isLoading) return 'loading';
+    if (_error != null) return 'error';
+    if (_noMoodRecorded) return 'no-mood';
+    return 'content';
   }
 
   Widget _buildBody() {

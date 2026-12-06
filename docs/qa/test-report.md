@@ -1,150 +1,112 @@
-# Ping My Therapist — QA Test Report (Patient App)
+# Ping My Therapist — QA Unit Test Report (Patient App)
 
-**Date:** 2026-12-06
-**Scope:** Flutter patient application at repo root only. Therapist clinical
-dashboard, admin dashboard, NLP auto-summary, and the server-side Early Warning
-prediction engine live in separate repos (`web/`, `wrapper/`) and are **out of
-scope** per `AGENTS.md`. Audit scope confirmed with the product owner:
-**patient-app FRs only.**
-**Flutter/Dart:** Flutter 3.29.3 (stable), Dart SDK `^3.7.2`. Target: Android 10+.
-**Spec:** `docs/ping-my-therapist-srs.pdf` (v1.4). FR IDs below reference SRS §3.2 / features §3.1.
+**Date:** 2026-12-07
+**Branch:** `ui/ux-polish` (off `main`), with working-tree UI/UX polish changes present (uncommitted).
+**Scope:** Flutter patient application at repo root only. Therapist clinical dashboard, admin dashboard, NLP auto-summary, and the server-side Early Warning prediction engine live in separate projects (`web/`, `wrapper/`) and are **out of scope** per `AGENTS.md` — **patient-app FRs only.**
+**Flutter/Dart:** Flutter 3.29.3 (stable), framework revision `ea121f8859`. Dart SDK `^3.7.2`.
+**Spec:** `docs/ping-my-therapist-srs.pdf` — FR IDs reference SRS §3.2 / features §3.1.
 
 ---
 
 ## 1. Executive Summary
 
-The patient app implements every patient-facing functional requirement derived
-from the SRS, and most carry automated test coverage. A test suite already
-existed (20 files); this audit added 5 FR-mapped files (53 tests). **All 115
-tests pass.** Overall line coverage is **43.7 %** (1933/4421); the uncovered
-remainder is almost entirely UI widget bodies and Firestore I/O that cannot be
-unit-tested without adding a mocking dependency (not permitted under the audit
-constraints — see §5).
+Complete unit + widget test run against the current `ui/ux-polish` branch state (including the uncommitted UI/UX polish edits to account, appointment, chat, journal, mood, music, profile, onboarding screens and the theme).
 
-**Release readiness: conditionally ready for a prototype/beta.** No Critical or
-Major functional defects were found in the implemented patient features. Key
-risks are:
+- **Static analysis:** `flutter analyze --no-pub` → **No issues found** (ran 9.0s).
+- **Tests:** `flutter test --no-pub --concurrency=1 --coverage` → **115 passed, 0 failed, 0 skipped** (`+115: All tests passed`).
+- **Coverage:** **43.5 % line coverage (1932 / 4439 lines)** across 43 instrumented files.
 
-- **R1 (Major, scope):** FR-3.1.4 "Early Warning & Health Tracking" is only
-  partially supported in the app — it collects **self-reported mood only**, no
-  digital biomarkers (sleep, activity, heart rate). The prediction/alerting is
-  server/therapist-side. This is consistent with the SRS "initial prototype"
-  scope but means the headline EWS claim is not end-to-end in this repo.
-- **R2 (Minor):** Dead code — a legacy RunPod chat path and an unused REST/`dio`
-  layer remain in the tree (D-01, D-02). No runtime impact; cleanup recommended.
-- **R3 (Minor):** Firestore-backed persistence (profile writes, appointment
-  CRUD, chat/mood/journal writes, therapist link) has no automated tests; it is
-  covered by the manual guide only.
+The FR-mapped suite (5 files, 53 tests) was pulled from branch `qa/tests-and-dead-code-cleanup` onto this working tree and run against the polished app code. All FR tests pass — the UI/UX copy changes on this branch (friendlier journal/auth error messages, snackbar/toast handling, appointment tab cross-fade) did **not** break any functional-requirement assertion.
 
-No application source files were modified during this audit.
+**No application source files were modified for this run.** The two `journal_save_persistence_test.dart` assertions already updated on this branch (to match the new friendly copy) were left as-is.
 
 ---
 
-## 2. FR Traceability Matrix
+## 2. Commands Run (verbatim)
 
-Legend — **Impl:** Implemented / Partial / Missing / Unclear. **Auto tests:**
-Yes (logic) / Partial / No.
+```sh
+flutter analyze --no-pub
+# → Analyzing Ping My Therapist...
+# → No issues found! (ran in 9.0s)
 
-| FR / Feature | Description | Impl | Evidence (file:symbol) | Auto tests | Test evidence |
-|---|---|---|---|---|---|
-| FR-3.2.1 | Registration & Authentication (email/pw, reset, validation) | Implemented | `features/account/email_password_screen.dart:54,77,114`; `login_screen.dart:49,101`; `core/auth/password_policy.dart:validateNewPassword`; `enter_info_screen.dart` | Yes (logic) | `fr_auth_password_test.dart` (7); `functional_requirements_test.dart` UC-01; `registration_keyboard_test.dart`; `onboarding_persistence_test.dart` |
-| FR-3.2.2 | Chat with AI Companion (Moody, Groq, crisis/off-topic safety) | Implemented | `features/chat/moody_chatbot_service.dart:sendMessage`; `chatbot_screen.dart:26-27,304`; `chat_session_service.dart` | Yes (logic) | `fr_chat_moody_test.dart` (14); `moody_chatbot_service_test.dart`; `chat_persistence_test.dart` |
-| FR-3.2.3 (journal) | Write Your Thoughts — guided diary | Implemented | `features/journal/journal_entry_screen.dart:65`; `journal_scratch_entry_screen.dart:64`; `journal_entry_order.dart` | Yes (logic) | `fr_coping_tools_test.dart` (journal); `journal_entries_test.dart`; `journal_save_persistence_test.dart` |
-| FR-3.2.3 (breathing) | Coping tool: guided breathing | Implemented | `features/breathing/guided_breathing_screen.dart:BreathingExercise`; `breathing_exercises_screen.dart` | Yes (logic) | `fr_coping_tools_test.dart` (breathing); `breathing_exercises_test.dart` |
-| FR-3.2.3 (mood) | Coping tool: mood check-in + tracker | Implemented | `features/mood/mood_checkin_screen.dart:88-108`; `mood_tracker_screen.dart:MoodCheckinEntry` | Yes (logic) | `fr_coping_tools_test.dart` (mood); `mood_tracker_test.dart`; `mood_checkin_navigation_test.dart` |
-| FR-3.2.3 (music) | Coping tool: mood-based music (Spotify + fallback) | Implemented | `features/music/spotify_service.dart:getRecommendations,getFallbackForMoods` | Partial | `fr_music_test.dart` (9); `functional_requirements_test.dart` UC-05 — **fallback only; live Spotify search is manual** |
-| FR-3.2.4 | Profile Management (patient + reflects in real time) | Implemented | `features/profile/edit_profile_screen.dart:101,110`; `profile_screen.dart:59,67` | No | Firestore-bound → manual (MT-PROF-*) |
-| FR-3.2.6 | Browse Therapist Directory (verified only, specializations, slots) | Implemented | `features/appointments/appointment_service.dart:getVerifiedTherapists,TherapistInfo`; `appointment_screen.dart` | Partial | `fr_appointments_test.dart` (parsing/normalisation); `functional_requirements_test.dart` UC-07 — **Firestore query is manual** |
-| FR-3.2.7 | Book Therapist Consultation (Pending status, dup guard) | Implemented | `appointment_service.dart:requestAppointment,hasPendingRequest,containsPendingAppointment,getMyAppointments` | Partial | `fr_appointments_test.dart`; `functional_requirements_test.dart` UC-07 — **write path is manual** |
-| FR-3.1.4 | Early Warning & Health Tracking (digital biomarkers) | **Partial** | Mood self-report co-tagged to therapist via `core/data/patient_link_service.dart`; mood/journal payloads carry `therapistUid`. **No biomarker capture** (sleep/activity/HR) anywhere in `lib/` | No | — (see R1 / D-04) |
-| — | FR-3.2.5 Auto-summary, 3.2.8 patient sorting/EWS prediction, 3.2.9 accept/reject, 3.2.10 admin approval, clinical dashboard | **Out of scope** | Not present in this repo; belong to therapist/admin portals (`web/`) | n/a | n/a |
+flutter test --no-pub --concurrency=1 --coverage
+# → +115: All tests passed
+```
 
-### Non-functional (patient-app touchpoints)
-
-| NFR | Status | Evidence / Note |
-|---|---|---|
-| 3.3.1 User-friendly UI | Implemented | Dedicated UI tests exist (`home_page_responsive_test.dart`, `wellness_ui_test.dart`); UX/device feel → manual |
-| 3.3.2 Data security (AES-256 at rest, TLS 1.3, token) | Partial / external | Transport is HTTPS (Groq, Spotify, Firestore). Token store scaffold at `core/storage/secure_storage.dart` (see D-06). At-rest encryption + RBAC enforced by Firebase + `firestore.rules`, not app code → verify manually |
-| 3.3.2 30-min session timeout | n/a (scope) | Specified for the **clinical dashboard** only |
-| 3.3.4 Privacy / RBAC | External | Enforced by `firestore.rules`; not app logic |
-| 3.3.5 Android 10+ compatibility | Unverified | Requires device/emulator run → manual (MT-COMPAT-*) |
+Machine: memory-constrained (`--concurrency=1` per `AGENTS.md`). Flutter on PATH at `/Users/saifahmed/development/flutter/bin`.
 
 ---
 
-## 3. Unit / Widget Test Results
+## 3. Results
 
-Command: `flutter test --no-pub --coverage --concurrency=1`
-
-- **Result: 115 passed, 0 failed.**
-- Added by this audit: 5 files, 53 tests, all passing.
-- Pre-existing suite: 15 files, remaining tests, all passing.
-
-During development two assertions in `fr_coping_tools_test.dart` initially
-failed. **Root cause was the test, not the app:** Firestore `Timestamp.toDate()`
-returns a *local-zone* `DateTime`, so comparing it to `DateTime.utc(...)` failed
-by the local UTC offset. Fixed the assertions to compare the same instant
-(`.toUtc()`); **no app code was changed.**
-
-### Coverage (FR source files)
-
-| Source file | Line coverage |
+| Metric | Value |
 |---|---|
-| `features/journal/journal_entry_order.dart` | 100 % (9/9) |
-| `core/auth/password_policy.dart` | 100 % (8/8) |
-| `features/chat/moody_chatbot_service.dart` | 96.1 % (124/129) |
-| `features/mood/mood_tracker_screen.dart` | 94.2 % (258/274) |
-| `features/breathing/guided_breathing_screen.dart` | 93.9 % (371/395) |
-| `features/appointments/appointment_service.dart` | 55.4 % (62/112) — Firestore methods untested |
-| `core/router/app_router.dart` | 49.0 % (25/51) |
-| `features/chat/chat_session_service.dart` | 24.3 % (17/70) — Firestore-bound |
-| `features/music/spotify_service.dart` | 16.7 % (15/90) — const playlist data + live network path |
-| `core/data/patient_link_service.dart` | 0 % (0/33) — Firestore-bound |
-| `features/chat/user_data_service.dart` | 0 % (0/16) — Firestore-bound |
+| Static analysis issues | 0 |
+| Test files | 20 (15 pre-existing on branch + 5 FR-mapped pulled from `qa/tests-and-dead-code-cleanup`) |
+| Tests passed | **115** |
+| Tests failed | **0** |
+| Tests skipped | **0** |
+| Overall line coverage | **43.5 %** (1932 / 4439) |
+| Instrumented files | 43 |
 
-**Overall project line coverage: 43.7 % (1933/4421).**
+### Test files executed
+`app_router_test`, `breathing_exercises_test`, `chat_persistence_test`, `firebase_configuration_test`, `functional_requirements_test`, `home_page_responsive_test`, `journal_entries_test`, `journal_save_persistence_test`, `mood_checkin_navigation_test`, `mood_tracker_test`, `moody_chatbot_service_test`, `onboarding_persistence_test`, `registration_keyboard_test`, `wellness_ui_test`, `widget_test`, and the FR suite: `fr_appointments_test`, `fr_auth_password_test`, `fr_chat_moody_test`, `fr_coping_tools_test`, `fr_music_test`.
 
----
-
-## 4. Defect List
-
-| ID | Sev | FR | Description | Evidence | Fix direction |
-|---|---|---|---|---|---|
-| D-01 | Minor | FR-3.2.2 | Dead legacy RunPod chat path. `callRunpodEndpoint` and its chain (`_systemPromptTemplate`, `_buildSystemPrompt`, `_formatChatHistory`) are never called; the live path is `MoodyChatbotService` (Groq). | `grep callRunpodEndpoint` → only within `features/chat/chatbot.dart:120`; no external caller | Remove the RunPod path (keep `ChatMessage`/`trimChatHistory`, which the Groq service uses), or wire it intentionally behind a flag |
-| D-02 | Minor | — | Dead REST/`dio` infrastructure. `ApiClient`, `apiClientProvider`, `Env.apiBaseUrl` have zero usages. | `grep ApiClient\|apiBaseUrl\|Dio(` → only their own definitions | Delete `core/network/*` and `apiBaseUrl`, or adopt them |
-| D-03 | Info | — | `Env.apiBaseUrl` returns placeholder `https://api.example.com` as a fallback — benign only because it is unused (ties to D-02). | `core/config/env.dart:9` | Remove with D-02 |
-| D-04 | Major (scope) | FR-3.1.4 | No digital-biomarker collection in the patient app; EWS input is mood self-report only. The "predict a crisis before it happens" claim is not end-to-end in this repo. | No sleep/activity/HR capture anywhere in `lib/` | Confirm MVP scope; document that EWS depends on data not collected by this app (future: wearables, per SRS §2.4) |
-| D-05 | Minor | FR-3.2.4/6/7 | Firestore-backed persistence has no automated tests (patient link 0 %, user data 0 %, chat session 24 %, appointment service 55 %). | Coverage table §3 | Add `fake_cloud_firestore` + `firebase_auth_mocks` dev-deps and service tests (a `pubspec.yaml` change, deliberately not made here) |
-| D-06 | Unclear | 3.3.2 | `SecureStorage.writeToken/readToken` appears to be unused scaffolding; Firebase Auth manages its own session/token. Not verified end-to-end. | `core/storage/secure_storage.dart` | Verify whether a custom token is ever stored; if not, remove the scaffold |
-
-No Critical defects. No functional (behaviour-breaking) defects in implemented
-patient features.
+### Failures
+None.
 
 ---
 
-## 5. Features Not Covered by Automated Tests (and why)
+## 4. Coverage Detail (per file, ascending)
 
-| Area | Why not automated | Covered by |
+| Coverage | Lines | File |
 |---|---|---|
-| Firestore reads/writes (profile, appointments CRUD, chat/mood/journal persistence, therapist link) | Services use `FirebaseFirestore.instance` directly (not injected); unit-testing them needs `fake_cloud_firestore`, a **dev-dependency this audit is not allowed to add** (would modify `pubspec.yaml`, a non-test file) | Manual guide MT-PROF, MT-APPT, MT-CHAT, MT-JOURNAL, MT-MOOD |
-| Live Spotify search/auth | Requires real OAuth credentials + network | Manual guide MT-MUSIC; fallback path is unit-tested |
-| Live Groq chat completion | Requires `GROQ_API_KEY` + network; deterministic logic (crisis/off-topic/scope/errors) is unit-tested with `MockClient` | Manual guide MT-CHAT |
-| Firebase Auth flows (real sign-up/login/reset email) | Requires live Firebase project; password *policy* is unit-tested | Manual guide MT-AUTH |
-| UI/UX, navigation feel, permissions, Android 10+ device behaviour, network-loss states | Device/emulator + human judgement | Manual guide (all MT-* with device steps) |
-| RBAC / at-rest encryption (NFR 3.3.2/3.3.4) | Enforced by `firestore.rules` + Firebase, not app code | Manual guide MT-SEC + a separate rules audit |
+| 0.0 % | 0/16 | `lib/features/chat/user_data_service.dart` |
+| 0.0 % | 0/33 | `lib/core/data/patient_link_service.dart` |
+| 0.0 % | 0/49 | `lib/features/onboarding/onboarding_q3_screen.dart` |
+| 0.0 % | 0/57 | `lib/features/onboarding/onboarding_q2_screen.dart` |
+| 0.0 % | 0/62 | `lib/features/chat/chat_sidebar.dart` |
+| 0.0 % | 0/9 | `lib/firebase_options.dart` |
+| 0.5 % | 3/556 | `lib/features/appointments/appointment_screen.dart` |
+| 0.7 % | 2/270 | `lib/features/chat/chatbot_screen.dart` |
+| 0.7 % | 2/287 | `lib/features/music/music_recommendation_screen.dart` |
+| 0.8 % | 1/118 | `lib/features/profile/edit_profile_screen.dart` |
+| 0.8 % | 1/122 | `lib/features/account/login_screen.dart` |
+| 1.0 % | 1/102 | `lib/features/profile/profile_screen.dart` |
+| 1.8 % | 1/56 | `lib/features/onboarding/onboarding_q1_screen.dart` |
+| 2.3 % | 2/86 | `lib/features/journal/saved_prompts_screen.dart` |
+| 7.9 % | 5/63 | `lib/features/chat/chatbot.dart` |
+| 16.7 % | 15/90 | `lib/features/music/spotify_service.dart` |
+| 24.3 % | 17/70 | `lib/features/chat/chat_session_service.dart` |
+| 33.8 % | 118/349 | `lib/features/mood/name_what_you_feel_screen.dart` |
+| 36.7 % | 11/30 | `lib/theme/app_text_styles.dart` |
+| 49.0 % | 25/51 | `lib/core/router/app_router.dart` |
+| 55.4 % | 62/112 | `lib/features/appointments/appointment_service.dart` |
+| 56.8 % | 21/37 | `lib/features/account/splash_screen.dart` |
+| 67.7 % | 90/133 | `lib/features/account/email_password_screen.dart` |
+| 67.9 % | 36/53 | `lib/features/onboarding/onboarding_success_screen.dart` |
+| 70.5 % | 31/44 | `lib/features/journal/journal_entry_screen.dart` |
+| 72.1 % | 31/43 | `lib/features/journal/journal_scratch_entry_screen.dart` |
+| 80.0 % | 8/10 | `lib/widgets/custom_back_button.dart` |
+| 85.2 % | 69/81 | `lib/features/mood/mood_checkin_screen.dart` |
+| 88.8 % | 151/170 | `lib/features/home/home_page.dart` |
+| 93.2 % | 68/73 | `lib/features/journal/journaling_screen.dart` |
+| 93.9 % | 371/395 | `lib/features/breathing/guided_breathing_screen.dart` |
+| 94.2 % | 258/274 | `lib/features/mood/mood_tracker_screen.dart` |
+| 96.1 % | 124/129 | `lib/features/chat/moody_chatbot_service.dart` |
+| 98.7 % | 75/76 | `lib/features/account/enter_info_screen.dart` |
+| 100.0 % | — | `app.dart`, `password_policy.dart`, `journal_entry_order.dart`, `signup_login_screen.dart`, `app_theme.dart`, `journal_editor_layout.dart`, `pullable_section_header.dart`, `stretchy_section_page.dart`, `breathing_exercises_screen.dart` |
 
 ---
 
-## 6. Top Issues & Recommended Next Steps
+## 5. Coverage Gaps & Notes
 
-1. **Decide FR-3.1.4 scope (R1/D-04).** Either descope EWS biomarkers from the
-   prototype explicitly, or plan the data-collection work; today the app cannot
-   feed the prediction engine beyond self-reported mood.
-2. **Add Firestore service tests (D-05).** Introduce `fake_cloud_firestore` +
-   `firebase_auth_mocks` as dev-deps and test the persistence layer — the
-   largest coverage gap and the riskiest untested surface.
-3. **Delete dead code (D-01, D-02, D-03).** Removes two misleading subsystems
-   and an unused `RUNPOD_API_KEY`/base-URL.
-4. **Run the manual guide on a real Android 10+ device** before release,
-   especially MT-AUTH, MT-APPT, MT-CHAT (crisis flow) and MT-SEC.
-5. **Commission a `firestore.rules` security review** for NFR 3.3.4 (patient
-   can read only own data; therapist only linked patients).
+The uncovered remainder is almost entirely **UI widget bodies and Firestore I/O** that cannot be unit-tested without a Firebase/Firestore mocking dependency (not added — no app code or dependency changes were made for this run). The lowest-coverage files are large stateful screens (`appointment_screen`, `chatbot_screen`, `music_recommendation_screen`) and Firestore-backed services (`patient_link_service`, `user_data_service`, `chat_session_service`), consistent with the project's established pattern of local widget state + live Firestore streams. These paths are exercised by the manual testing guide, not by automated unit tests.
+
+Coverage here (43.5 %, 1932/4439) is marginally below the figure recorded on `qa/tests-and-dead-code-cleanup` (43.7 %, 1933/4421); the difference reflects the extra/edited lines in the UI/UX polish screens on this branch, not a regression in test behaviour.
+
+---
+
+## 6. Release Readiness
+
+**No Critical or Major functional defects surfaced by this run.** Static analysis is clean and every automated patient-FR test passes against the polished branch. Outstanding risk remains the untested Firestore persistence layer (manual-guide coverage only) and the large UI screens with near-zero line coverage — both are measurement gaps, not observed defects.

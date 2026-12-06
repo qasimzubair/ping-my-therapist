@@ -45,7 +45,7 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
     final password = _passwordController.text;
 
     if (email.isEmpty || password.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
         const SnackBar(content: Text('Please enter email and password')),
       );
       return;
@@ -55,7 +55,7 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
     if (passwordError != null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(passwordError)));
+      )..clearSnackBars()..showSnackBar(SnackBar(content: Text(passwordError)));
       return;
     }
 
@@ -96,7 +96,7 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
       } catch (firestoreError) {
         debugPrint('❌ Firestore write FAILED: $firestoreError');
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           const SnackBar(
             content: Text('Could not save your profile. Please retry.'),
             backgroundColor: Colors.red,
@@ -117,12 +117,12 @@ class _EmailPasswordScreenState extends State<EmailPasswordScreen> {
           validateNewPassword(password) ?? 'Choose a stronger password.',
         _ => 'Error: ${e.message}',
       };
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    } catch (e) {
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(SnackBar(content: Text(msg)));
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      )..clearSnackBars()..showSnackBar(const SnackBar(content: Text('Something went wrong. Please try again.')));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }

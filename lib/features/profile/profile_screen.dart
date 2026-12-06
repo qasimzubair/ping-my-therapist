@@ -93,7 +93,7 @@ class _ProfileScreenState extends State<ProfileScreen>
     if (message != null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(message)));
+      )..clearSnackBars()..showSnackBar(SnackBar(content: Text(message)));
     }
     _loadUserData();
   }

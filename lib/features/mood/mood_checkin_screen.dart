@@ -109,7 +109,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
       }
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           const SnackBar(
             content: Text('Could not save your check-in. Please try again.'),
           ),
@@ -193,7 +193,7 @@ class _MoodCheckinScreenState extends State<MoodCheckinScreen> {
                       if (_selectedMoods.isNotEmpty) {
                         _navigateToHomePage();
                       } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
+                        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
                           const SnackBar(
                             content: Text('Please select at least one mood.'),
                             duration: Duration(seconds: 2),

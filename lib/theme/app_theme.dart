@@ -17,6 +17,14 @@ abstract final class AppTheme {
       fontFamily: 'Quicksand',
       scaffoldBackgroundColor: AppColors.background,
       colorScheme: colorScheme,
+      // Unified, smooth screen transitions app-wide (same fade-through on both
+      // platforms) instead of the default hard/zoom cut.
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.textPrimary,

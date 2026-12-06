@@ -34,7 +34,7 @@ void main() {
       await tester.tap(find.text('Save entry'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Failed to save:'), findsOneWidget);
+      expect(find.textContaining('Could not save your entry'), findsOneWidget);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'A quiet walk helped.',

@@ -42,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
       context.go(RouteNames.signup);
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
         const SnackBar(
           content: Text(
             'We could not check your account. Please check your connection and try again.',
