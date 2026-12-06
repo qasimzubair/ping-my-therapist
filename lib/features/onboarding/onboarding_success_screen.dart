@@ -64,7 +64,7 @@ class _SuccessScreenState extends State<SuccessScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _saveFailed = true);
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
         const SnackBar(
           content: Text('Could not save your answers. Please retry.'),
         ),

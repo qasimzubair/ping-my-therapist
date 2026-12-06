@@ -34,7 +34,7 @@ class _EnterInfoScreenState extends State<EnterInfoScreen> {
     String occupation = _occupationController.text.trim();
 
     if (name.isEmpty || age.isEmpty || occupation.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
         const SnackBar(content: Text('Please fill in all fields.')),
       );
       return;

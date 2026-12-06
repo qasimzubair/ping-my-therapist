@@ -135,8 +135,23 @@ class _FindTherapistTabState extends State<_FindTherapistTab> {
     }
   }
 
+  // Identifies the current state so AnimatedSwitcher cross-fades on change.
+  String get _stateKey {
+    if (_loading) return 'loading';
+    if (_error != null) return 'error';
+    if (_therapists == null || _therapists!.isEmpty) return 'empty';
+    return 'list';
+  }
+
   @override
   Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 250),
+      child: KeyedSubtree(key: ValueKey(_stateKey), child: _buildState(context)),
+    );
+  }
+
+  Widget _buildState(BuildContext context) {
     if (_loading) {
       return const Center(
         child: CircularProgressIndicator(color: Color(0xFF535394)),
@@ -162,7 +177,7 @@ class _FindTherapistTabState extends State<_FindTherapistTab> {
               ),
               const SizedBox(height: 6),
               Text(
-                _error!,
+                'Check your connection and try again.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.grey[600], fontSize: 12),
               ),
@@ -373,43 +388,31 @@ class _MyBookingsTab extends StatelessWidget {
     return StreamBuilder<List<AppointmentModel>>(
       stream: service.getMyAppointments(),
       builder: (ctx, snapshot) {
+        final String stateKey;
+        final Widget child;
+
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
+          stateKey = 'loading';
+          child = const Center(
             child: CircularProgressIndicator(color: Color(0xFF535394)),
           );
-        }
-
-        if (snapshot.hasError) {
-          return Center(
-            child: Text(
-              'Error: ${snapshot.error}',
-              style: const TextStyle(color: Colors.red),
-            ),
-          );
-        }
-
-        final appointments = snapshot.data ?? [];
-
-        if (appointments.isEmpty) {
-          return Center(
+        } else if (snapshot.hasError) {
+          stateKey = 'error';
+          child = Center(
             child: Padding(
               padding: const EdgeInsets.all(32),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset('assets/images/serene.svg', height: 130),
-                  const SizedBox(height: 20),
+                  const Icon(Icons.cloud_off_rounded, size: 52, color: Color(0xFF535394)),
+                  const SizedBox(height: 16),
                   const Text(
-                    'No bookings yet',
-                    style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.4,
-                    ),
+                    'Could not load your bookings.',
+                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 6),
                   Text(
-                    'Switch to "Find Therapist" to request your first session.',
+                    'Check your connection and try again shortly.',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                   ),
@@ -417,12 +420,50 @@ class _MyBookingsTab extends StatelessWidget {
               ),
             ),
           );
+        } else {
+          final appointments = snapshot.data ?? [];
+          if (appointments.isEmpty) {
+            stateKey = 'empty';
+            child = Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset('assets/images/serene.svg', height: 130),
+                    const SizedBox(height: 20),
+                    const Text(
+                      'No bookings yet',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Switch to "Find Therapist" to request your first session.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: Colors.grey[600]),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          } else {
+            stateKey = 'list';
+            child = ListView.builder(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              itemCount: appointments.length,
+              itemBuilder:
+                  (_, i) => _AppointmentCard(appointment: appointments[i]),
+            );
+          }
         }
 
-        return ListView.builder(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          itemCount: appointments.length,
-          itemBuilder: (_, i) => _AppointmentCard(appointment: appointments[i]),
+        return AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: KeyedSubtree(key: ValueKey(stateKey), child: child),
         );
       },
     );
@@ -1090,7 +1131,7 @@ class _BookingSheetState extends State<_BookingSheet> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(
+        ScaffoldMessenger.of(context)..clearSnackBars()..showSnackBar(
           const SnackBar(
             content: Row(
               children: [

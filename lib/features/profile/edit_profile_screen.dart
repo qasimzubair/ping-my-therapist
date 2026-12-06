@@ -140,7 +140,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    )..clearSnackBars()..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
