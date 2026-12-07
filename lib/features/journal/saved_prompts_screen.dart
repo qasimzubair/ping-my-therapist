@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:ping_my_therapist/widgets/app_entrance.dart';
 import 'package:ping_my_therapist/widgets/custom_back_button.dart';
 import 'package:ping_my_therapist/widgets/stretchy_section_page.dart';
 import 'package:ping_my_therapist/features/journal/journal_entry_order.dart';
@@ -63,7 +64,8 @@ class SavedPromptsScreen extends StatelessWidget {
                             'Your writing will appear here after you save an entry.',
                       );
                     }
-                    return Center(
+                    return AppEntrance(
+                      child: Center(
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 720),
                         child: ListView.separated(
@@ -170,6 +172,7 @@ class SavedPromptsScreen extends StatelessWidget {
                           },
                         ),
                       ),
+                    ),
                     );
                   },
                 ),
