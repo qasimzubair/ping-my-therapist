@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'package:ping_my_therapist/widgets/app_entrance.dart';
+
 const sectionPurple = Color(0xFF535394);
 const sectionHeaderSidePadding = 20.0;
 const sectionHeaderTopPadding = 12.0;
@@ -201,7 +203,11 @@ class _StretchySectionPageState extends State<StretchySectionPage> {
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
-                    child: widget.content,
+                    child: AppEntrance(
+                      offsetY: 18,
+                      duration: const Duration(milliseconds: 480),
+                      child: widget.content,
+                    ),
                   ),
                 ),
               ),
