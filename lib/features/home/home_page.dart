@@ -8,7 +8,6 @@ import 'package:ping_my_therapist/core/router/route_names.dart';
 import 'package:ping_my_therapist/features/breathing/breathing_exercises_screen.dart';
 import 'package:ping_my_therapist/features/mood/mood_tracker_screen.dart';
 import 'package:ping_my_therapist/features/profile/profile_screen.dart';
-import 'package:ping_my_therapist/widgets/app_entrance.dart';
 
 const _homeHeaderColor = Color(0xFF535394);
 
@@ -22,18 +21,9 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage>
-    with SingleTickerProviderStateMixin {
+class _HomePageState extends State<HomePage> {
   late int _selectedIndex;
   late final Set<int> _visitedIndexes;
-
-  // Drives a short fade+rise each time the visible tab changes. Starts
-  // settled (value 1) so the first frame is fully shown; replayed on switch.
-  late final AnimationController _tabAnim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 340),
-    value: 1,
-  );
 
   List<Widget> get _screens =>
       widget.tabScreens ??
@@ -62,12 +52,6 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  @override
-  void dispose() {
-    _tabAnim.dispose();
-    super.dispose();
-  }
-
   // Switches tabs while retaining state for tabs already visited.
   void _onItemTapped(int index) {
     if (_selectedIndex != index) {
@@ -75,7 +59,6 @@ class _HomePageState extends State<HomePage>
         _selectedIndex = index;
         _visitedIndexes.add(index);
       });
-      _tabAnim.forward(from: 0);
     }
   }
 
@@ -99,17 +82,14 @@ class _HomePageState extends State<HomePage>
         ),
         child: Scaffold(
           backgroundColor: Colors.white,
-          body: _TabTransition(
-            animation: _tabAnim,
-            child: IndexedStack(
-              index: _selectedIndex,
-              children: List.generate(
-                _screens.length,
-                (index) =>
-                    _visitedIndexes.contains(index)
-                        ? _screens[index]
-                        : const SizedBox.shrink(),
-              ),
+          body: IndexedStack(
+            index: _selectedIndex,
+            children: List.generate(
+              _screens.length,
+              (index) =>
+                  _visitedIndexes.contains(index)
+                      ? _screens[index]
+                      : const SizedBox.shrink(),
             ),
           ),
           bottomNavigationBar: DecoratedBox(
@@ -174,34 +154,6 @@ class _HomePageState extends State<HomePage>
           ),
         ),
       ),
-    );
-  }
-}
-
-// Fades and lifts the active tab's content into place on each switch. State is
-// still held by the underlying IndexedStack; this only paints the transition.
-class _TabTransition extends StatelessWidget {
-  final Animation<double> animation;
-  final Widget child;
-
-  const _TabTransition({required this.animation, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
-    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
-    return AnimatedBuilder(
-      animation: curved,
-      builder: (context, child) {
-        return Opacity(
-          opacity: 0.35 + 0.65 * curved.value,
-          child: Transform.translate(
-            offset: Offset(0, 10 * (1 - curved.value)),
-            child: child,
-          ),
-        );
-      },
-      child: child,
     );
   }
 }
@@ -353,10 +305,7 @@ class _HomeContentState extends State<_HomeContent> {
             ),
 
             // ── Cards ────────────────────────────────────────
-            AppEntrance(
-              offsetY: 22,
-              duration: const Duration(milliseconds: 520),
-              child: Container(
+            Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: const BoxDecoration(
@@ -578,7 +527,6 @@ class _HomeContentState extends State<_HomeContent> {
                   ),
                 ],
               ),
-            ),
             ),
           ],
         ),
